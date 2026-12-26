@@ -1,0 +1,9 @@
+{
+  "name": "FarmCare - Farm Management App",
+  "short_name": "FarmCare",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#2e7d32",
+  "description": "Manage fields, crops, spraying records and farm money, with a smart AI Advisor."
+}

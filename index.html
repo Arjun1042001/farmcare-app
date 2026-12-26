@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmCare — Farm Management App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2e7d32">
+<style>
+:root{--green:#2e7d32;--dark:#1b5e20;--light:#e8f5e9;--card:#ffffff;--text:#212121;--bg:#f4f7f4;--muted:#666}
+body.dark{--card:#1e1e1e;--text:#eeeeee;--bg:#121212;--light:#263238;--muted:#aaa}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--bg);color:var(--text)}
+header{background:var(--green);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:20px}
+header button{background:#fff;color:var(--green);border:none;padding:6px 10px;border-radius:16px;cursor:pointer;font-weight:bold}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:var(--card);position:sticky;top:57px;z-index:9;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+nav button{flex:1;min-width:90px;padding:9px 4px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:8px;cursor:pointer;font-size:13px}
+nav button.active{background:var(--green);color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--card);border-radius:10px;padding:14px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.stat b{font-size:22px;color:var(--green);display:block}
+.card{background:var(--card);border-radius:10px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.card h3{color:var(--dark);margin-bottom:6px}body.dark .card h3{color:#81c784}
+input,select,textarea{width:100%;padding:9px;margin:5px 0 10px;border:1px solid #bbb;border-radius:8px;background:var(--card);color:var(--text)}
+.btn{background:var(--green);color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn.red{background:#c62828}.btn.grey{background:#777}
+.small{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}
+.tip{background:var(--light);border-left:4px solid var(--green);padding:10px;border-radius:6px;margin:8px 0}
+footer{text-align:center;padding:18px;font-size:13px;color:var(--muted)}
+.hero{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;border-radius:12px;padding:20px;margin-bottom:12px}
+.hero h2{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌾 FarmCare</h1>
+<button onclick="document.body.classList.toggle('dark')">🌙 Mode</button>
+</header>
+<nav id="nav">
+<button data-p="home" class="active">🏠 Home</button>
+<button data-p="fields">🗺️ Fields</button>
+<button data-p="spray">🚁 Spraying</button>
+<button data-p="crops">🌱 Crops</button>
+<button data-p="money">💰 Money</button>
+<button data-p="advisor">🤖 AI Advisor</button>
+<button data-p="reports">📊 Reports</button>
+<button data-p="about">ℹ️ About</button>
+</nav>
+<main>
+
+<section id="home" class="page active">
+<div class="hero"><h2>Welcome to FarmCare</h2><p>Manage your fields, crops, spraying work and farm money — all in one simple app.</p></div>
+<div class="grid">
+<div class="stat"><b id="stFields">0</b>Fields</div>
+<div class="stat"><b id="stAcres">0</b>Total Acres</div>
+<div class="stat"><b id="stSpray">0</b>Spraying Jobs</div>
+<div class="stat"><b id="stAcresSprayed">0</b>Acres Sprayed</div>
+<div class="stat"><b id="stIncome">$0</b>Income</div>
+<div class="stat"><b id="stExpense">$0</b>Expenses</div>
+</div>
+<div class="card"><h3>What this app does</h3>
+<p>✔ Keep every field's record — name, acres, crop, village<br>
+✔ Save drone / tractor spraying work — chemical, quantity, cost<br>
+✔ Track crop seasons, expenses and income<br>
+✔ Get smart farming tips from the AI Advisor<br>
+✔ See full farm reports in one place</p>
+<p class="small">Sample data is loaded so you can see how it works. Add your own records in each section.</p></div>
+</section>
+
+<section id="fields" class="page">
+<div class="card"><h3>Add a Field</h3>
+<label>Field name</label><input id="fName" placeholder="e.g. Home Field">
+<label>Acres</label><input id="fAcres" type="number" step="0.1" placeholder="e.g. 5">
+<label>Crop now</label><input id="fCrop" placeholder="e.g. Cotton">
+<label>Village / Town</label><input id="fVillage" placeholder="e.g. Gurazala">
+<button class="btn" onclick="addField()">Add Field</button></div>
+<div id="fieldList"></div>
+</section>
+
+<section id="spray" class="page">
+<div class="card"><h3>Add Spraying Work</h3>
+<label>Date</label><input id="sDate" type="date">
+<label>Field name</label><input id="sField" placeholder="e.g. Home Field">
+<label>Method</label><select id="sMethod"><option>Drone</option><option>Tractor sprayer</option><option>Hand sprayer</option></select>
+<label>Chemical / pesticide name</label><input id="sChem" placeholder="e.g. Coragen">
+<label>Quantity used (litres)</label><input id="sQty" type="number" step="0.1">
+<label>Acres covered</label><input id="sAcres" type="number" step="0.1">
+<label>Cost ($)</label><input id="sCost" type="number" step="0.01">
+<button class="btn" onclick="addSpray()">Add Spraying Record</button></div>
+<div id="sprayList"></div>
+</section>
+
+<section id="crops" class="page">
+<div class="card"><h3>Add Crop Season</h3>
+<label>Crop</label><input id="cName" placeholder="e.g. Paddy (Rice)">
+<label>Season</label><select id="cSeason"><option>Kharif (Rainy)</option><option>Rabi (Winter)</option><option>Summer</option></select>
+<label>Field name</label><input id="cField" placeholder="e.g. Home Field">
+<label>Sowing date</label><input id="cDate" type="date">
+<label>Expected harvest</label><input id="cHarvest" placeholder="e.g. December">
+<button class="btn" onclick="addCrop()">Add Crop</button></div>
+<div id="cropList"></div>
+</section>
+
+<section id="money" class="page">
+<div class="card"><h3>Add Money Record</h3>
+<label>Type</label><select id="mType"><option>Income</option><option>Expense</option></select>
+<label>Details</label><input id="mNote" placeholder="e.g. Sold cotton / Bought seeds">
+<label>Amount ($)</label><input id="mAmt" type="number" step="0.01">
+<label>Date</label><input id="mDate" type="date">
+<button class="btn" onclick="addMoney()">Add Record</button></div>
+<div id="moneyList"></div>
+</section>
+
+<section id="advisor" class="page">
+<div class="card"><h3>🤖 AI Advisor — Smart Farm Tips</h3>
+<label>Your crop</label>
+<select id="aCrop"><option>Cotton</option><option>Paddy (Rice)</option><option>Corn (Maize)</option><option>Soybean</option><option>Wheat</option><option>Vegetables</option></select>
+<label>Season</label>
+<select id="aSeason"><option>Kharif (Rainy)</option><option>Rabi (Winter)</option><option>Summer</option></select>
+<label>Main problem</label>
+<select id="aProb"><option>Low yield</option><option>Pests</option><option>Less water</option><option>High cost</option><option>Weeds</option></select>
+<button class="btn" onclick="advise()">Get Advice</button>
+<div id="adviceOut"></div>
+<p class="small">Advisor gives smart tips from farm best practices saved in the app. Always follow your local agriculture officer for chemical doses.</p></div>
+
+<div class="card"><h3>🧮 Spray Mix Calculator</h3>
+<label>Acres to spray</label><input id="calcAcres" type="number" step="0.1" placeholder="e.g. 5">
+<label>Chemical dose per acre (ml)</label><input id="calcDose" type="number" placeholder="e.g. 100">
+<label>Water per acre (litres)</label><input id="calcWater" type="number" placeholder="e.g. 10 for drone, 200 for hand sprayer">
+<button class="btn" onclick="calcSpray()">Calculate</button>
+<div id="calcOut"></div></div>
+
+<div class="card"><h3>🛡️ Spray Safety (from real field practice)</h3>
+<div class="tip">Spray early morning or evening — not in strong wind or midday heat.</div>
+<div class="tip">Wear gloves, mask and full sleeves. Never mix chemicals with bare hands.</div>
+<div class="tip">Mixing order: fill half water → add chemical → fill rest of water → mix well.</div>
+<div class="tip">Keep children and animals away from the field after spraying, as the label says.</div>
+<div class="tip">Wash hands and face with soap after work. Never reuse empty chemical bottles for water or food.</div></div>
+</section>
+
+<section id="reports" class="page">
+<div class="card"><h3>📊 Farm Report</h3><div id="reportOut"></div>
+<button class="btn" onclick="renderAll()">Refresh Report</button></div>
+</section>
+
+<section id="about" class="page">
+<div class="card"><h3>About FarmCare</h3>
+<p>FarmCare is a farm management app for small and medium farmers. It keeps field records, crop seasons, drone and tractor spraying work, chemical use, farm money and simple reports in one place — and gives smart tips through the AI Advisor.</p>
+<p style="margin-top:8px">The design is based on real agricultural field work experience — crop production and drone spraying operations in India, and agriculture technology study in the USA.</p>
+<p class="small" style="margin-top:8px">Demo app with sample data. Records are saved only in your own phone/browser — nobody else can see them.</p></div>
+</section>
+
+</main>
+<footer>FarmCare — Built and deployed by Mallikarjunarao Nadikudi<br>Farm Management App • Hosted on AWS Amplify</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem('farmcare')||'null');
+if(!db){db={
+fields:[{name:'Home Field',acres:5,crop:'Cotton',village:'Gurazala'},{name:'River Field',acres:3.5,crop:'Paddy (Rice)',village:'Gurazala'},{name:'Hill Field',acres:2,crop:'Corn (Maize)',village:'Piduguralla'}],
+sprays:[{date:'2026-12-10',field:'Home Field',method:'Drone',chem:'Coragen',qty:1.2,acres:5,cost:60},{date:'2026-12-18',field:'River Field',method:'Drone',chem:'Urea spray',qty:2,acres:3.5,cost:42}],
+crops:[{name:'Cotton',season:'Kharif (Rainy)',field:'Home Field',date:'2026-06-15',harvest:'December'},{name:'Paddy (Rice)',season:'Kharif (Rainy)',field:'River Field',date:'2026-07-01',harvest:'November'}],
+money:[{type:'Expense',note:'Cotton seeds',amt:120,date:'2026-06-10'},{type:'Expense',note:'Drone spraying service',amt:102,date:'2026-12-18'},{type:'Income',note:'Sold cotton (first picking)',amt:450,date:'2026-12-20'}]
+};save();}
+function save(){localStorage.setItem('farmcare',JSON.stringify(db));}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(b.dataset.p).classList.add('active');renderAll();});
+function addField(){const f={name:$('fName').value||'Field',acres:+$('fAcres').value||0,crop:$('fCrop').value||'-',village:$('fVillage').value||'-'};db.fields.push(f);save();renderAll();alert('Field added ✔');}
+function addSpray(){db.sprays.push({date:$('sDate').value,field:$('sField').value,method:$('sMethod').value,chem:$('sChem').value,qty:+$('sQty').value||0,acres:+$('sAcres').value||0,cost:+$('sCost').value||0});save();renderAll();alert('Spraying record added ✔');}
+function addCrop(){db.crops.push({name:$('cName').value,season:$('cSeason').value,field:$('cField').value,date:$('cDate').value,harvest:$('cHarvest').value});save();renderAll();alert('Crop added ✔');}
+function addMoney(){db.money.push({type:$('mType').value,note:$('mNote').value,amt:+$('mAmt').value||0,date:$('mDate').value});save();renderAll();alert('Money record added ✔');}
+function del(kind,i){db[kind].splice(i,1);save();renderAll();}
+function advise(){
+const crop=$('aCrop').value,prob=$('aProb').value;let tips=[];
+const base={'Cotton':'Give boron and potash at flowering time for more bolls.','Paddy (Rice)':'Keep 2-3 cm standing water at tillering; drain before harvest.','Corn (Maize)':'Corn needs nitrogen in 3 splits — sowing, knee height, and tasseling.','Soybean':'Use Rhizobium seed treatment — it fixes nitrogen free of cost.','Wheat':'First irrigation at crown root stage (21 days) is the most important.','Vegetables':'Mulching saves water and stops weeds — big profit in vegetables.'};
+tips.push(base[crop]);
+if(prob==='Low yield')tips.push('Test your soil once in 2 years. Most low yield is from missing micronutrients, not less fertilizer.');
+if(prob==='Pests')tips.push('Spray only when pests cross the limit (ETL). Check 10 plants before deciding — saves money and the crop.');
+if(prob==='Less water')tips.push('Use drip or alternate wetting-drying. Mulch with crop waste to hold soil moisture longer.');
+if(prob==='High cost')tips.push('Write every expense in the Money page for one season — you will see 2-3 places where money leaks.');
+if(prob==='Weeds')tips.push('One weeding at 20-25 days protects the crop more than any later spray. Never let weeds seed.');
+$('adviceOut').innerHTML=tips.map(t=>'<div class="tip">'+t+'</div>').join('');
+}
+function calcSpray(){
+const a=+$('calcAcres').value||0,d=+$('calcDose').value||0,w=+$('calcWater').value||0;
+if(!a||!d||!w){$('calcOut').innerHTML='<div class="tip">Please fill all 3 boxes.</div>';return;}
+$('calcOut').innerHTML='<div class="tip">For <b>'+a+' acres</b>: Chemical needed = <b>'+(a*d)+' ml</b> • Water needed = <b>'+(a*w)+' litres</b><br>Mix: half water → chemical → rest of water.</div>';
+}
+function renderAll(){
+$('stFields').textContent=db.fields.length;
+$('stAcres').textContent=db.fields.reduce((s,f)=>s+(+f.acres||0),0);
+$('stSpray').textContent=db.sprays.length;
+$('stAcresSprayed').textContent=db.sprays.reduce((s,x)=>s+(+x.acres||0),0);
+const inc=db.money.filter(m=>m.type==='Income').reduce((s,m)=>s+m.amt,0),exp=db.money.filter(m=>m.type==='Expense').reduce((s,m)=>s+m.amt,0);
+$('stIncome').textContent='$'+inc;$('stExpense').textContent='$'+exp;
+$('fieldList').innerHTML=db.fields.map((f,i)=>'<div class="card"><h3>'+f.name+' — '+f.acres+' acres</h3><p>Crop: '+f.crop+'<br>Village: '+f.village+'</p><p><a target="_blank" href="https://www.google.com/maps/search/'+encodeURIComponent(f.village)+'">🗺️ View village on Map</a></p><button class="btn red" onclick="del(\'fields\','+i+')">Delete</button></div>').join('');
+$('sprayList').innerHTML=db.sprays.map((s,i)=>'<div class="card"><h3>'+s.date+' — '+s.field+' ('+s.method+')</h3><p>Chemical: '+s.chem+' • Qty: '+s.qty+' L • Acres: '+s.acres+' • Cost: $'+s.cost+'</p><button class="btn red" onclick="del(\'sprays\','+i+')">Delete</button></div>').join('');
+$('cropList').innerHTML=db.crops.map((c,i)=>'<div class="card"><h3>'+c.name+' — '+c.season+'</h3><p>Field: '+c.field+'<br>Sown: '+c.date+' • Expected harvest: '+c.harvest+'</p><button class="btn red" onclick="del(\'crops\','+i+')">Delete</button></div>').join('');
+$('moneyList').innerHTML=db.money.map((m,i)=>'<div class="card"><h3>'+m.type+': $'+m.amt+'</h3><p>'+m.note+' • '+m.date+'</p><button class="btn red" onclick="del(\'money\','+i+')">Delete</button></div>').join('');
+const chem=db.sprays.reduce((s,x)=>s+(+x.qty||0),0),scost=db.sprays.reduce((s,x)=>s+(+x.cost||0),0),sac=db.sprays.reduce((s,x)=>s+(+x.acres||0),0);
+$('reportOut').innerHTML='<table><tr><td>Total fields</td><td><b>'+db.fields.length+'</b></td></tr><tr><td>Total farm acres</td><td><b>'+$('stAcres').textContent+'</b></td></tr><tr><td>Spraying jobs</td><td><b>'+db.sprays.length+'</b></td></tr><tr><td>Acres sprayed</td><td><b>'+sac+'</b></td></tr><tr><td>Total chemical used</td><td><b>'+chem+' L</b></td></tr><tr><td>Spraying cost</td><td><b>$'+scost+'</b></td></tr><tr><td>Spray cost per acre</td><td><b>$'+(sac?(scost/sac).toFixed(2):0)+'</b></td></tr><tr><td>Total income</td><td><b>$'+inc+'</b></td></tr><tr><td>Total expenses</td><td><b>$'+exp+'</b></td></tr><tr><td>Balance</td><td><b>$'+(inc-exp)+'</b></td></tr></table>';
+}
+renderAll();
+</script>
+</body>
+</html>
